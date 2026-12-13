@@ -81,4 +81,10 @@ npx skills add github/awesome-copilot -s create-agentsmd -g -y
 npx skills add github/awesome-copilot -s create-readme -g -y
 npx skills add github/awesome-copilot -s git-commit -g -y
 npx skills add github/awesome-copilot -s webapp-testing -g -y
+
+npx skills add leonxlnx/taste-skill -s design-taste-frontend -g -y
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
+npx skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
+npx skills add emilkowalski/skills -s emil-design-eng -g -y
+npx skills add anthropics/skills -s frontend-design -g -y
 ```
