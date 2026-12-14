@@ -87,4 +87,5 @@ npx skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
 npx skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
 npx skills add emilkowalski/skills -s emil-design-eng -g -y
 npx skills add anthropics/skills -s frontend-design -g -y
+npx skills add addyosmani/agent-skills -s source-driven-development -g -y
 ```
