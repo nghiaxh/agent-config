@@ -17,6 +17,29 @@ git clone https://github.com/nghiaxh/opencode-config.git $HOME\.config\opencode
 git clone https://github.com/nghiaxh/opencode-config.git ~/.config/opencode
 ```
 
+## Install into an existing folder
+
+Use this when `~/.config/opencode` already exists, so it cannot be cloned
+into. Warning: `git reset --hard origin/main` overwrites tracked files with
+the version on GitHub. Back up or commit any local changes first. Skip the
+`git remote add` line if `origin` already exists.
+
+```powershell
+cd $HOME\.config\opencode
+git init
+git remote add origin https://github.com/nghiaxh/opencode-config.git
+git fetch origin
+git reset --hard origin/main
+```
+
+```bash
+cd ~/.config/opencode
+git init
+git remote add origin https://github.com/nghiaxh/opencode-config.git
+git fetch origin
+git reset --hard origin/main
+```
+
 ## Use the same instructions in other tools
 
 OpenCode auto-loads `AGENTS.md` and reads no other instruction file. Copy the
