@@ -111,3 +111,24 @@ npx skills add emilkowalski/skills -s emil-design-eng -g -y
 npx skills add anthropics/skills -s frontend-design -g -y
 npx skills add addyosmani/agent-skills -s source-driven-development -g -y
 ```
+
+### Impeccable
+
+- [pbakaus/impeccable](https://github.com/pbakaus/impeccable): design skill
+  for coding agents. Install it once into the shared `~/.agents/skills`
+  folder, so every agent that reads that folder uses the same copy. No
+  separate install for OpenCode or Claude Code. The `codex` provider below
+  writes to the shared folder.
+
+```powershell
+npx impeccable install --providers=codex --scope=global --no-hooks -y
+npx impeccable telemetry off
+```
+
+```bash
+npx impeccable install --providers=codex --scope=global --no-hooks -y
+npx impeccable telemetry off
+```
+
+Reload your agent, then run `init` from the skill in a project to write
+`PRODUCT.md`. Run `npx impeccable update` to refresh the install.
