@@ -3,6 +3,6 @@
   "share": "disabled",
   "formatter": true,
   "watcher": {
-    "ignore": ["node_modules", ".git", "dist", "build", ".next", "*.min.*"],
-  },
+    "ignore": ["node_modules", ".git", "dist", "build", ".next", "*.min.*"]
+  }
 }

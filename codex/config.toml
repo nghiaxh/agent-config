@@ -1,0 +1,7 @@
+# Clean template for Codex CLI (~/.codex/config.toml).
+# Keep secrets, auth tokens, and machine-specific project trust entries out of this repo.
+
+# model = "gpt-5-codex"
+# model_reasoning_effort = "medium"
+# approval_policy = "on-request"
+# sandbox_mode = "workspace-write"

@@ -1,8 +1,20 @@
-node_modules
+# Runtime & generated files
+node_modules/
 package.json
 package-lock.json
 bun.lock
 service.json
 tui.json
-skills
 skills-lock.json
+
+# Secrets & local machine state
+.env
+.env.*
+auth.json
+*.sqlite*
+*.bak
+*.local.*
+
+# OS
+.DS_Store
+Thumbs.db
