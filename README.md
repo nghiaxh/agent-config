@@ -3,9 +3,9 @@
 Centralized configuration, global instructions, and custom skills for coding
 agents: **Antigravity**, **Codex**, and **OpenCode**.
 
-Clone this repository into a standalone folder (for example
-`~/Projects/agent-config`) and copy the needed files to each agent's global
-config directory. Never commit secrets, tokens, or machine-local state.
+Clone this repository into the system temp folder, copy the needed files to
+each agent's global config directory, then remove the temp folder. Never commit
+secrets, tokens, or machine-local state.
 
 ## Structure
 
@@ -45,20 +45,24 @@ agent-config/
 
 ## Setup
 
-### 1. Clone the repository
+### 1. Clone the repository into temp
+
+Keep all setup steps in the same shell session so `$tmp` stays set.
 
 PowerShell:
 
 ```powershell
-git clone https://github.com/nghiaxh/agent-config.git $HOME\Projects\agent-config
-cd $HOME\Projects\agent-config
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) "agent-config-$([guid]::NewGuid().ToString('N'))"
+git clone --depth 1 https://github.com/nghiaxh/agent-config.git $tmp
+Set-Location $tmp
 ```
 
 Bash:
 
 ```bash
-git clone https://github.com/nghiaxh/agent-config.git ~/Projects/agent-config
-cd ~/Projects/agent-config
+tmp="$(mktemp -d)"
+git clone --depth 1 https://github.com/nghiaxh/agent-config.git "$tmp"
+cd "$tmp"
 ```
 
 ### 2. Copy global instructions (`AGENTS.md`)
@@ -135,6 +139,25 @@ mkdir -p ~/.agents/skills
 cp -R ./skills/* ~/.agents/skills/
 ```
 
+### 5. Clean up the temp folder
+
+Leave `$tmp` before deleting it so the shell does not lock or sit inside a
+removed directory.
+
+PowerShell:
+
+```powershell
+Set-Location $HOME
+Remove-Item -LiteralPath $tmp -Recurse -Force
+```
+
+Bash:
+
+```bash
+cd ~
+rm -rf -- "$tmp"
+```
+
 ## Custom Skills
 
 | Skill | Purpose |
@@ -179,8 +202,12 @@ Reload your agent, then run `init` from the skill in a project to write
 
 ## Update
 
-Edit files inside this repository, re-copy the changed files to their target
-paths, then commit (following the Git format in `AGENTS.md`) and push:
+To refresh configs on a machine, re-run the Setup steps above from a fresh temp
+clone.
+
+To edit this repository, clone it into a working folder, copy the changed
+files to their target paths, then commit (following the Git format in
+`AGENTS.md`) and push:
 
 ```powershell
 git push
