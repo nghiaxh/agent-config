@@ -45,8 +45,33 @@ agent-config/
 
 ## Setup
 
+### Agent Setup Prompt
+
+Paste this prompt into an agent to set up the current machine automatically:
+
+```text
+Set up my coding agent config from https://github.com/nghiaxh/agent-config.git following README.md:
+
+1. Inspect the machine first. Never read secret or auth files (such as `.env`, `auth.json`, `mcp_config.json`, or existing `~/.codex/config.toml` contents).
+2. If the repo is already cloned in the workspace, copy from it. Otherwise clone `--depth 1` into a temp folder and delete that temp folder when done.
+3. Copy files directly (no symlinks):
+   - `AGENTS.md` -> `~/.gemini/config/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`
+   - `antigravity/skills.json` -> `~/.gemini/config/skills.json`
+   - `opencode/opencode.jsonc` -> `~/.config/opencode/opencode.jsonc`
+   - `opencode/cli.json` -> `~/.config/opencode/cli.json`
+   - `skills/*` -> `~/.agents/skills/`
+4. Do not overwrite an existing `~/.codex/config.toml` (only copy `codex/config.toml` if missing). Preserve existing skills in `~/.agents/skills/` and existing files in `~/.config/opencode/` (such as `tui.json` and `plugins/`).
+5. Install Impeccable globally into `~/.agents/skills` and disable telemetry:
+   - Check `npm view impeccable name version repository.url license` first.
+   - Run `npx -y impeccable install --providers=codex --scope=global --no-hooks -y`
+   - Run `npx -y impeccable telemetry off`
+6. Skip the other third-party skills (`code-review`, `codebase-design`, `tdd`, `emil-design-eng`) unless I ask for them.
+7. Verify SHA256 hashes of all copied files match the repo, confirm no symlinks were created, validate the JSON config files, and list `~/.agents/skills/`. Report what was copied, preserved, skipped, and remind me to reload the agents.
+```
+
 ### 1. Clone the repository into temp
 
+Skip this step if the repository is already cloned locally (just `cd` into it).
 Keep all setup steps in the same shell session so `$tmp` stays set.
 
 PowerShell:
@@ -123,7 +148,8 @@ cp ./opencode/cli.json ~/.config/opencode/cli.json
 ### 4. Copy custom skills to `~/.agents/skills`
 
 All three agents read `~/.agents/skills` (Antigravity via
-`~/.gemini/config/skills.json`, Codex and OpenCode natively).
+`~/.gemini/config/skills.json`, Codex and OpenCode natively). Copying adds or
+updates the repo skills without deleting other skills already in that folder.
 
 PowerShell:
 
@@ -139,7 +165,27 @@ mkdir -p ~/.agents/skills
 cp -R ./skills/* ~/.agents/skills/
 ```
 
-### 5. Clean up the temp folder
+### 5. Install Impeccable
+
+Install the [Impeccable](https://github.com/pbakaus/impeccable) design skill
+suite once into `~/.agents/skills` using the `codex` provider so all agents
+share one copy, then turn off telemetry.
+
+PowerShell:
+
+```powershell
+npx -y impeccable install --providers=codex --scope=global --no-hooks -y
+npx -y impeccable telemetry off
+```
+
+Bash:
+
+```bash
+npx -y impeccable install --providers=codex --scope=global --no-hooks -y
+npx -y impeccable telemetry off
+```
+
+### 6. Clean up the temp folder
 
 Leave `$tmp` before deleting it so the shell does not lock or sit inside a
 removed directory.
@@ -184,18 +230,8 @@ npx skills add emilkowalski/skills -s emil-design-eng -g -y
 ### Impeccable
 
 Design skill suite for coding agents
-([pbakaus/impeccable](https://github.com/pbakaus/impeccable)). Install once
-into `~/.agents/skills` using the `codex` provider so all agents share one copy:
-
-```powershell
-npx impeccable install --providers=codex --scope=global --no-hooks -y
-npx impeccable telemetry off
-```
-
-```bash
-npx impeccable install --providers=codex --scope=global --no-hooks -y
-npx impeccable telemetry off
-```
+([pbakaus/impeccable](https://github.com/pbakaus/impeccable)), installed in
+[Step 5](#5-install-impeccable) above.
 
 Reload your agent, then run `init` from the skill in a project to write
 `PRODUCT.md`. Run `npx impeccable update` to refresh the install.
