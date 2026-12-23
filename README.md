@@ -24,6 +24,7 @@ agent-config/
 │   ├── calm-debug/
 │   ├── dev-feedback-widget/
 │   ├── dogfood-verify/
+│   ├── git-commit/
 │   ├── handoff/
 │   ├── session-retro/
 │   └── spec-clarify/
@@ -61,12 +62,13 @@ Set up my coding agent config from https://github.com/nghiaxh/agent-config.git f
    - `opencode/cli.json` -> `~/.config/opencode/cli.json`
    - `skills/*` -> `~/.agents/skills/`
 4. Do not overwrite an existing `~/.codex/config.toml` (only copy `codex/config.toml` if missing). Preserve existing skills in `~/.agents/skills/` and existing files in `~/.config/opencode/` (such as `tui.json` and `plugins/`).
-5. Install Impeccable globally into `~/.agents/skills` and disable telemetry:
-   - Check `npm view impeccable name version repository.url license` first.
-   - Run `npx -y impeccable install --providers=codex --scope=global --no-hooks -y`
-   - Run `npx -y impeccable telemetry off`
-6. Skip the other third-party skills (`code-review`, `codebase-design`, `tdd`, `emil-design-eng`) unless I ask for them.
-7. Verify SHA256 hashes of all copied files match the repo, confirm no symlinks were created, validate the JSON config files, and list `~/.agents/skills/`. Report what was copied, preserved, skipped, and remind me to reload the agents.
+5. Install shared third-party skills globally into `~/.agents/skills`:
+   - `npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y`
+   - `npx -y skills add anthropics/skills -s frontend-design -g -y`
+   - `npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y`
+   - `npx -y skills add addyosmani/agent-skills -g -y`
+   - `npx -y skills add microsoft/playwright-cli -g -y`
+6. Verify SHA256 hashes of all copied files match the repo, confirm no symlinks were created, validate the JSON config files, and list `~/.agents/skills/`. Report what was copied, preserved, skipped, and remind me to reload the agents.
 ```
 
 ### 1. Clone the repository into temp
@@ -165,24 +167,29 @@ mkdir -p ~/.agents/skills
 cp -R ./skills/* ~/.agents/skills/
 ```
 
-### 5. Install Impeccable
+### 5. Install shared third-party skills
 
-Install the [Impeccable](https://github.com/pbakaus/impeccable) design skill
-suite once into `~/.agents/skills` using the `codex` provider so all agents
-share one copy, then turn off telemetry.
+Install these vetted skills globally into `~/.agents/skills` so all three
+agents share one copy.
 
 PowerShell:
 
 ```powershell
-npx -y impeccable install --providers=codex --scope=global --no-hooks -y
-npx -y impeccable telemetry off
+npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
+npx -y skills add anthropics/skills -s frontend-design -g -y
+npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
+npx -y skills add addyosmani/agent-skills -g -y
+npx -y skills add microsoft/playwright-cli -g -y
 ```
 
 Bash:
 
 ```bash
-npx -y impeccable install --providers=codex --scope=global --no-hooks -y
-npx -y impeccable telemetry off
+npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
+npx -y skills add anthropics/skills -s frontend-design -g -y
+npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
+npx -y skills add addyosmani/agent-skills -g -y
+npx -y skills add microsoft/playwright-cli -g -y
 ```
 
 ### 6. Clean up the temp folder
@@ -213,28 +220,22 @@ rm -rf -- "$tmp"
 | `calm-debug` | Pause reactive edits, trace root causes, recover from repeated failed fixes, and verify minimal changes. |
 | `dev-feedback-widget` | Build a dev-only feedback button that captures screenshots, state, console logs, and actions with secret redaction. |
 | `dogfood-verify` | Exercise critical user journeys via browser or computer-use tools, fix issues, and re-verify the same flows. |
+| `git-commit` | Write concise Conventional Commit messages, group changes by type, and check staged diffs before committing. |
 | `session-retro` | Run an honest session retrospective to improve requirements, delegation, and feedback. |
 | `handoff` | Generate a structured handoff document so a new session can resume without losing context. |
 
-## Third-Party Shared Skills
+## Shared Third-Party Skills
 
-Not tracked in this repo. Install globally into `~/.agents/skills`:
+Not tracked in this repo. Installed globally into `~/.agents/skills` in
+[Step 5](#5-install-shared-third-party-skills) above:
 
-```powershell
-npx skills add mattpocock/skills -s code-review -g -y
-npx skills add mattpocock/skills -s codebase-design -g -y
-npx skills add mattpocock/skills -s tdd -g -y
-npx skills add emilkowalski/skills -s emil-design-eng -g -y
-```
-
-### Impeccable
-
-Design skill suite for coding agents
-([pbakaus/impeccable](https://github.com/pbakaus/impeccable)), installed in
-[Step 5](#5-install-impeccable) above.
-
-Reload your agent, then run `init` from the skill in a project to write
-`PRODUCT.md`. Run `npx impeccable update` to refresh the install.
+| Skill | Source | Purpose |
+| --- | --- | --- |
+| `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | Full-stack UI/UX patterns, styles, palettes, and component guidance. |
+| `frontend-design` | `anthropics/skills` | Deliberate visual direction, typography, layout, and motion guidelines. |
+| `web-design-guidelines` | `vercel-labs/agent-skills` | UI audit rules for accessibility, semantics, spacing, and contrast. |
+| `agent-skills` | `addyosmani/agent-skills` | Engineering workflows for planning, building, review, and security hardening. |
+| `playwright-cli` | `microsoft/playwright-cli` | Browser automation and E2E testing. Do not commit saved session state files. |
 
 ## Update
 
