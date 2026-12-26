@@ -1,11 +1,20 @@
 # Agent Config
 
-Centralized configuration, global instructions, and custom skills for coding
+Centralized configuration, global instructions, and plugin setup for coding
 agents: **Antigravity**, **Codex**, and **OpenCode**.
 
+Uses [`obra/superpowers`](https://github.com/obra/superpowers) for agent
+workflows/skills and [`mksglu/context-mode`](https://github.com/mksglu/context-mode)
+for context-window optimization (MCP + hooks).
+
 Clone this repository into the system temp folder, copy the needed files to
-each agent's global config directory, then remove the temp folder. Never commit
-secrets, tokens, or machine-local state.
+each agent's global config directory, install plugins, then remove the temp
+folder. Never commit secrets, tokens, or machine-local state.
+
+## Prerequisites
+
+- **Node.js `>= 24.15.0`** (required by `context-mode` for built-in `node:sqlite`)
+- **Git for Windows** (required on Windows by `context-mode` for Git Bash execution)
 
 ## Structure
 
@@ -17,17 +26,8 @@ agent-config/
 ├── codex/
 │   └── config.toml             # Clean template for Codex CLI
 ├── opencode/
-│   ├── opencode.jsonc          # OpenCode server and project config
+│   ├── opencode.jsonc          # OpenCode config (includes obra/superpowers plugin)
 │   └── cli.json                # OpenCode terminal client preferences
-├── skills/                     # Custom skills (copied into ~/.agents/skills)
-│   ├── agent-team-orchestration/
-│   ├── calm-debug/
-│   ├── dev-feedback-widget/
-│   ├── dogfood-verify/
-│   ├── git-commit/
-│   ├── handoff/
-│   ├── session-retro/
-│   └── spec-clarify/
 └── rules/                      # Optional custom rules and workflows
 ```
 
@@ -37,12 +37,11 @@ agent-config/
 | --- | --- | --- |
 | `AGENTS.md` | `~/.gemini/config/AGENTS.md` | Antigravity |
 | `antigravity/skills.json` | `~/.gemini/config/skills.json` | Antigravity |
-| `AGENTS.md` | `~/.codex/AGENTS.md` | Codex |
+| `AGENTS.md` | `~/.codex/AGENTS.md` | Codex (+ superpowers bootstrap block) |
 | `codex/config.toml` | `~/.codex/config.toml` | Codex |
 | `AGENTS.md` | `~/.config/opencode/AGENTS.md` | OpenCode |
 | `opencode/opencode.jsonc` | `~/.config/opencode/opencode.jsonc` | OpenCode |
 | `opencode/cli.json` | `~/.config/opencode/cli.json` | OpenCode |
-| `skills/<name>/` | `~/.agents/skills/<name>/` | Shared (all 3 agents) |
 
 ## Setup
 
@@ -53,22 +52,24 @@ Paste this prompt into an agent to set up the current machine automatically:
 ```text
 Set up my coding agent config from https://github.com/nghiaxh/agent-config.git following README.md:
 
-1. Inspect the machine first. Never read secret or auth files (such as `.env`, `auth.json`, `mcp_config.json`, or existing `~/.codex/config.toml` contents).
+1. Inspect the machine first (verify Node.js >= 24.15.0 and Git for Windows on Windows). Never read secret or auth files (such as `.env`, `auth.json`, `mcp_config.json`, or existing `~/.codex/config.toml` contents).
 2. If the repo is already cloned in the workspace, copy from it. Otherwise clone `--depth 1` into a temp folder and delete that temp folder when done.
 3. Copy files directly (no symlinks):
    - `AGENTS.md` -> `~/.gemini/config/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`
    - `antigravity/skills.json` -> `~/.gemini/config/skills.json`
    - `opencode/opencode.jsonc` -> `~/.config/opencode/opencode.jsonc`
    - `opencode/cli.json` -> `~/.config/opencode/cli.json`
-   - `skills/*` -> `~/.agents/skills/`
-4. Do not overwrite an existing `~/.codex/config.toml` (only copy `codex/config.toml` if missing). Preserve existing skills in `~/.agents/skills/` and existing files in `~/.config/opencode/` (such as `tui.json` and `plugins/`).
-5. Install shared third-party skills globally into `~/.agents/skills`:
-   - `npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y`
-   - `npx -y skills add anthropics/skills -s frontend-design -g -y`
-   - `npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y`
-   - `npx -y skills add addyosmani/agent-skills -g -y`
-   - `npx -y skills add microsoft/playwright-cli -g -y`
-6. Verify SHA256 hashes of all copied files match the repo, confirm no symlinks were created, validate the JSON config files, and list `~/.agents/skills/`. Report what was copied, preserved, skipped, and remind me to reload the agents.
+   - Do not overwrite an existing `~/.codex/config.toml` (only copy `codex/config.toml` if missing). Preserve existing files in `~/.config/opencode/` (such as `tui.json` and `plugins/`).
+4. Install `obra/superpowers` for all 3 agents:
+   - Antigravity: `agy plugin install https://github.com/obra/superpowers`
+   - Codex: clone `https://github.com/obra/superpowers.git` into `~/.codex/superpowers`, create `~/.codex/skills`, and append the Superpowers bootstrap block from README.md to `~/.codex/AGENTS.md`.
+   - OpenCode: already configured via `opencode/opencode.jsonc`.
+5. Install `mksglu/context-mode` for all 3 agents:
+   - `npm i -g context-mode`
+   - Antigravity: `context-mode setup --agents antigravity`
+   - Codex: `codex plugin marketplace add mksglu/context-mode`, `codex plugin add context-mode@context-mode`, `context-mode setup --agents codex`
+   - OpenCode: `opencode plugin add context-mode` (or `context-mode setup --agents opencode`)
+6. Verify copied files match the repo (except `~/.codex/AGENTS.md` which has the appended bootstrap block), confirm no symlinks were created, validate JSON configs, and run `context-mode doctor`. Report what was copied, installed, preserved, or skipped, and remind me to reload the agents and test `"Do you have superpowers?"`.
 ```
 
 ### 1. Clone the repository into temp
@@ -125,8 +126,10 @@ PowerShell:
 # Antigravity (registers ~/.agents/skills)
 Copy-Item .\antigravity\skills.json $HOME\.gemini\config\skills.json -Force
 
-# Codex (clean template; merge manually if you already have local settings)
-Copy-Item .\codex\config.toml $HOME\.codex\config.toml -Force
+# Codex (clean template; only copy if missing or merge manually)
+if (-not (Test-Path $HOME\.codex\config.toml)) {
+  Copy-Item .\codex\config.toml $HOME\.codex\config.toml
+}
 
 # OpenCode
 Copy-Item .\opencode\opencode.jsonc $HOME\.config\opencode\opencode.jsonc -Force
@@ -139,57 +142,102 @@ Bash:
 # Antigravity (registers ~/.agents/skills)
 cp ./antigravity/skills.json ~/.gemini/config/skills.json
 
-# Codex (clean template; merge manually if you already have local settings)
-cp ./codex/config.toml ~/.codex/config.toml
+# Codex (clean template; only copy if missing or merge manually)
+[ -f ~/.codex/config.toml ] || cp ./codex/config.toml ~/.codex/config.toml
 
 # OpenCode
 cp ./opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc
 cp ./opencode/cli.json ~/.config/opencode/cli.json
 ```
 
-### 4. Copy custom skills to `~/.agents/skills`
+### 4. Install `obra/superpowers`
 
-All three agents read `~/.agents/skills` (Antigravity via
-`~/.gemini/config/skills.json`, Codex and OpenCode natively). Copying adds or
-updates the repo skills without deleting other skills already in that folder.
+OpenCode loads `superpowers` automatically from `opencode/opencode.jsonc`.
+Install for Antigravity and Codex:
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force $HOME\.agents\skills | Out-Null
-Copy-Item .\skills\* $HOME\.agents\skills\ -Recurse -Force
+# Antigravity
+agy plugin install https://github.com/obra/superpowers
+
+# Codex
+if (-not (Test-Path $HOME\.codex\superpowers)) {
+  git clone https://github.com/obra/superpowers.git $HOME\.codex\superpowers
+}
+New-Item -ItemType Directory -Force $HOME\.codex\skills | Out-Null
+Add-Content -Path $HOME\.codex\AGENTS.md -Value @"
+
+## Superpowers System
+<EXTREMELY_IMPORTANT>
+You have superpowers. Superpowers teach you new skills and capabilities.
+RIGHT NOW run: `~/.codex/superpowers/.codex/superpowers-codex bootstrap` and follow the instructions it returns.
+</EXTREMELY_IMPORTANT>
+"@
 ```
 
 Bash:
 
 ```bash
-mkdir -p ~/.agents/skills
-cp -R ./skills/* ~/.agents/skills/
+# Antigravity
+agy plugin install https://github.com/obra/superpowers
+
+# Codex
+[ -d ~/.codex/superpowers ] || git clone https://github.com/obra/superpowers.git ~/.codex/superpowers
+mkdir -p ~/.codex/skills
+cat <<'EOF' >> ~/.codex/AGENTS.md
+
+## Superpowers System
+<EXTREMELY_IMPORTANT>
+You have superpowers. Superpowers teach you new skills and capabilities.
+RIGHT NOW run: `~/.codex/superpowers/.codex/superpowers-codex bootstrap` and follow the instructions it returns.
+</EXTREMELY_IMPORTANT>
+EOF
 ```
 
-### 5. Install shared third-party skills
+### 5. Install `mksglu/context-mode`
 
-Install these vetted skills globally into `~/.agents/skills` so all three
-agents share one copy.
+Run `context-mode setup --print <agent>` first if you want to inspect the exact
+files it will modify.
 
 PowerShell:
 
 ```powershell
-npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
-npx -y skills add anthropics/skills -s frontend-design -g -y
-npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
-npx -y skills add addyosmani/agent-skills -g -y
-npx -y skills add microsoft/playwright-cli -g -y
+npm i -g context-mode
+
+# Antigravity
+context-mode setup --agents antigravity
+
+# Codex
+codex plugin marketplace add mksglu/context-mode
+codex plugin add context-mode@context-mode
+context-mode setup --agents codex
+
+# OpenCode
+opencode plugin add context-mode
 ```
 
 Bash:
 
 ```bash
-npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max -g -y
-npx -y skills add anthropics/skills -s frontend-design -g -y
-npx -y skills add vercel-labs/agent-skills -s web-design-guidelines -g -y
-npx -y skills add addyosmani/agent-skills -g -y
-npx -y skills add microsoft/playwright-cli -g -y
+npm i -g context-mode
+
+# Antigravity
+context-mode setup --agents antigravity
+
+# Codex
+codex plugin marketplace add mksglu/context-mode
+codex plugin add context-mode@context-mode
+context-mode setup --agents codex
+
+# OpenCode
+opencode plugin add context-mode
+```
+
+Verify installation:
+
+```powershell
+context-mode doctor
 ```
 
 ### 6. Clean up the temp folder
@@ -211,31 +259,14 @@ cd ~
 rm -rf -- "$tmp"
 ```
 
-## Custom Skills
+## Plugins & MCP
 
-| Skill | Purpose |
-| --- | --- |
-| `spec-clarify` | Translate plain ideas into technical requirements, restate scope, and clarify gaps before coding. |
-| `agent-team-orchestration` | Assign specialized agent roles, match reasoning depth to complexity, parallelize independent tasks, and run multi-agent trade-off research. |
-| `calm-debug` | Pause reactive edits, trace root causes, recover from repeated failed fixes, and verify minimal changes. |
-| `dev-feedback-widget` | Build a dev-only feedback button that captures screenshots, state, console logs, and actions with secret redaction. |
-| `dogfood-verify` | Exercise critical user journeys via browser or computer-use tools, fix issues, and re-verify the same flows. |
-| `git-commit` | Write concise Conventional Commit messages, group changes by type, and check staged diffs before committing. |
-| `session-retro` | Run an honest session retrospective to improve requirements, delegation, and feedback. |
-| `handoff` | Generate a structured handoff document so a new session can resume without losing context. |
+Not tracked in this repo. Installed in Steps 4 and 5 above:
 
-## Shared Third-Party Skills
-
-Not tracked in this repo. Installed globally into `~/.agents/skills` in
-[Step 5](#5-install-shared-third-party-skills) above:
-
-| Skill | Source | Purpose |
+| Tool | Source | Purpose |
 | --- | --- | --- |
-| `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | Full-stack UI/UX patterns, styles, palettes, and component guidance. |
-| `frontend-design` | `anthropics/skills` | Deliberate visual direction, typography, layout, and motion guidelines. |
-| `web-design-guidelines` | `vercel-labs/agent-skills` | UI audit rules for accessibility, semantics, spacing, and contrast. |
-| `agent-skills` | `addyosmani/agent-skills` | Engineering workflows for planning, building, review, and security hardening. |
-| `playwright-cli` | `microsoft/playwright-cli` | Browser automation and E2E testing. Do not commit saved session state files. |
+| `superpowers` | `obra/superpowers` | Structured agentic workflows: brainstorming, spec-writing, TDD, planning, and subagent execution. |
+| `context-mode` | `mksglu/context-mode` | Local MCP server + hooks + SQLite FTS5 index (`~/.context-mode`) to keep heavy tool output out of context windows. |
 
 ## Update
 
