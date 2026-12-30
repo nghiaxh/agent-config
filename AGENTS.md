@@ -11,7 +11,7 @@ Keep project commands, architecture, and stack rules in project instructions. Ch
 
 ## Execution workflow
 
-- Act on clear requests. Ask only when ambiguity materially affects scope or public behavior. Keep plans short and end with open questions, if any.
+- Act on clear requests. Check the skill catalog before starting and when the task changes. Ask only when ambiguity materially affects scope or public behavior. Keep plans short and end with open questions, if any.
 - Check existing changes and preserve user work. Read affected code and trace callers. Fix the root cause in the shared path when applicable.
 - Verify the smallest complete change first, then finish the requested scope. Avoid unrelated refactors. Ask before deferring work.
 
@@ -29,7 +29,7 @@ Keep project commands, architecture, and stack rules in project instructions. Ch
 
 ## Verification and recovery
 
-- Find checks in the README, manifest, Makefile, justfile, or CI. Run the narrowest existing check covering the change. Avoid new test infrastructure unless requested.
+- Find checks in the README, manifest, Makefile, justfile, or CI. Use relevant verification skills to guide checks. Run the narrowest existing check covering the change. Avoid new test infrastructure unless requested.
 - Diagnose failures, distinguish existing issues from regressions, fix introduced problems, and rerun affected checks. Continue until verified or blocked.
 - Review the diff for unintended changes and secret exposure. Report checks run, results, coverage gaps, and blockers. Never claim an unrun check passed.
 
@@ -41,7 +41,9 @@ Keep project commands, architecture, and stack rules in project instructions. Ch
 
 ## Skills
 
-Load relevant skills on demand by the ID listed by the agent. Never guess from display names. Use installed frontend and accessibility skills when applicable. If missing, say so and continue without inventing their contents.
+- Use explicitly requested skills. Otherwise, proactively choose skills that improve accuracy, efficiency, or quality for the current step. Skip unnecessary workflows for simple, low-risk tasks.
+- Use the exact IDs in the available catalog. Load only relevant instructions, combine complementary skills when useful, and reuse unchanged guidance.
+- Keep skill workflows within the requested scope and safety rules. If a needed skill is missing, explain the gap briefly and continue where possible. Get authorization before installing missing skills.
 
 ## Communication
 
