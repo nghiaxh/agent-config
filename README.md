@@ -50,26 +50,13 @@ agent-config/
 Paste this prompt into an agent to set up the current machine automatically:
 
 ```text
-Set up my coding agent config from https://github.com/nghiaxh/agent-config.git following README.md:
+Set up Antigravity, Codex, and OpenCode using https://github.com/nghiaxh/agent-config.git.
 
-1. Inspect the machine first (verify Node.js >= 24.15.0 and Git for Windows on Windows). Never read secret or auth files (such as `.env`, `auth.json`, `mcp_config.json`, or existing `~/.codex/config.toml` contents).
-2. If the repo is already cloned in the workspace, copy from it. Otherwise clone `--depth 1` into a temp folder and delete that temp folder when done.
-3. Copy files directly (no symlinks):
-   - `AGENTS.md` -> `~/.gemini/config/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`
-   - `antigravity/skills.json` -> `~/.gemini/config/skills.json`
-   - `opencode/opencode.jsonc` -> `~/.config/opencode/opencode.jsonc`
-   - `opencode/cli.json` -> `~/.config/opencode/cli.json`
-   - Do not overwrite an existing `~/.codex/config.toml` (only copy `codex/config.toml` if missing). Preserve existing files in `~/.config/opencode/` (such as `tui.json` and `plugins/`).
-4. Install `obra/superpowers` for all 3 agents:
-   - Antigravity: `agy plugin install https://github.com/obra/superpowers`
-   - Codex: clone `https://github.com/obra/superpowers.git` into `~/.codex/superpowers`, create `~/.codex/skills`, and append the Superpowers bootstrap block from README.md to `~/.codex/AGENTS.md`.
-   - OpenCode: already configured via `opencode/opencode.jsonc`.
-5. Install `mksglu/context-mode` for all 3 agents:
-   - `npm i -g context-mode`
-   - Antigravity: `context-mode setup --agents antigravity`
-   - Codex: `codex plugin marketplace add mksglu/context-mode`, `codex plugin add context-mode@context-mode`, `context-mode setup --agents codex`
-   - OpenCode: `opencode plugin add context-mode` (or `context-mode setup --agents opencode`)
-6. Verify copied files match the repo (except `~/.codex/AGENTS.md` which has the appended bootstrap block), confirm no symlinks were created, validate JSON configs, and run `context-mode doctor`. Report what was copied, installed, preserved, or skipped, and remind me to reload the agents and test `"Do you have superpowers?"`.
+1. Reuse the workspace clone or shallow-clone into a fresh temp folder. Check README prerequisites.
+2. Follow README Target Paths and steps 2-3. Back up files before replacing them. Copy directly without symlinks. Never read secrets, auth files, or private configs. Leave existing ~/.codex/config.toml and unrelated OpenCode files untouched.
+3. Follow steps 4-5 for Superpowers and context-mode. Report any blocked global install and continue independent steps. Include the Codex bootstrap block once.
+4. Verify copies against the repo, allowing for the bootstrap block. Check for symlinks, validate copied JSON, and run context-mode doctor.
+5. Clean up only the temp clone created here. Report changes, preserved files, skips, and failures. Remind me to reload the agents and ask "Do you have superpowers?"
 ```
 
 ### 1. Clone the repository into temp
