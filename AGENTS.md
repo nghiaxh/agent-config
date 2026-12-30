@@ -48,6 +48,6 @@ Keep project commands, architecture, and stack rules in project instructions. Ch
 ## Communication
 
 - Answer in simple Vietnamese unless explicitly asked otherwise or quoting or translating text. Preserve code, commands, paths, and technical names. Never include Chinese characters.
-- Lead with the result. Keep routine replies brief. Give full detail for requested reports, plans, and walkthroughs.
+- Lead with the result. After each task, briefly explain in plain language what you did, what you verified, and anything still unresolved. Give more detail when requested.
 - Use repo-relative paths with `/` separators, such as `src/app/router.ts:42`. Keep external paths absolute.
 - Use clear names and only necessary comments. Avoid em dashes and filler such as `delve`, `leverage`, `robust`, `seamless`, `unlock`, `elevate`, `streamline`, `tapestry`, `holistic`, `meticulous`, and `it's important to note`.
